@@ -1,10 +1,17 @@
 :root {
-  --crema: #fff9e6;
-  --marron: #7a4f35;
-  --marron-oscuro: #4e3020;
-  --amarillo: #ffd91a;
-  --naranja: #f2600c;
-  --verde: #2e9e4f;
+  color-scheme: dark;
+  --fondo: #05070d;
+  --panel: #0a1222;
+  --texto: #d9f4ff;
+  --texto-suave: #8db4c6;
+  --cian: #22e6ff;
+  --magenta: #ff2bd6;
+  --verde: #2bff9a;
+  --rojo: #ff3b5c;
+  --foco: #ffffff;
+  /* Acento del estado actual: lo cambian ganar y perder. */
+  --acento: var(--cian);
+  --acento-rgb: 34, 230, 255;
 }
 
 * {
@@ -18,14 +25,23 @@ body {
 }
 
 body {
-  background: var(--crema);
-  color: var(--marron-oscuro);
-  font-family: var(--fuente-texto), system-ui, sans-serif;
+  background-color: var(--fondo);
+  background-image:
+    radial-gradient(ellipse 120% 60% at 50% 0%, rgba(var(--acento-rgb), 0.16), transparent 70%),
+    radial-gradient(ellipse 90% 50% at 50% 100%, rgba(255, 43, 214, 0.1), transparent 70%),
+    linear-gradient(rgba(var(--acento-rgb), 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--acento-rgb), 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+  background-position: center top;
+  background-attachment: fixed;
+  color: var(--texto);
+  font-family: var(--fuente-texto), ui-monospace, monospace;
   -webkit-tap-highlight-color: transparent;
 }
 
 .juego {
   position: relative;
+  z-index: 1;
   min-height: 100dvh;
   max-width: 480px;
   margin: 0 auto;
@@ -39,70 +55,152 @@ body {
   overflow: hidden;
 }
 
-.logo {
+/* ---------- Logo en un anillo de escáner ---------- */
+
+.marco {
+  position: relative;
   width: min(42vw, 180px);
+  padding: 5px;
+  border-radius: 50%;
+  isolation: isolate;
+}
+
+/* Barrido del escáner. */
+.marco::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--acento),
+    transparent 25%,
+    var(--magenta) 50%,
+    transparent 75%,
+    var(--acento)
+  );
+  animation: girar 8s linear infinite;
+}
+
+/* Anillo exterior con marcas. */
+.marco::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  border: 1px dashed rgba(var(--acento-rgb), 0.45);
+}
+
+.logo {
+  display: block;
+  width: 100%;
   height: auto;
   border-radius: 50%;
+  border: 3px solid var(--fondo);
+  box-shadow: 0 0 22px rgba(var(--acento-rgb), 0.45);
 }
+
+/* ---------- Textos ---------- */
 
 h1 {
   margin: 0;
-  font-family: var(--fuente-titulo), serif;
-  font-weight: 400;
-  font-size: clamp(2rem, 9vw, 2.8rem);
-  line-height: 1;
-  color: var(--marron);
+  font-family: var(--fuente-titulo), sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.8rem, 8.5vw, 2.6rem);
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  color: var(--texto);
+  text-shadow: 0 0 6px rgba(var(--acento-rgb), 0.8), 0 0 20px rgba(var(--acento-rgb), 0.45);
 }
 
 .consigna {
   margin: 0;
-  font-size: 1.05rem;
-  max-width: 30ch;
+  font-size: 0.98rem;
+  line-height: 1.45;
+  max-width: 32ch;
 }
 
+.consigna strong {
+  color: var(--cian);
+}
+
+/* ---------- Reloj ---------- */
+
 .reloj {
+  --linea-hud: var(--acento);
+  position: relative;
   width: 100%;
   padding: 18px 8px;
-  border-radius: 24px;
-  background: var(--marron);
-  color: var(--crema);
-  border: 4px solid var(--amarillo);
-  box-shadow: 0 6px 0 var(--marron-oscuro);
-  font-family: var(--fuente-titulo), serif;
+  border-radius: 4px;
+  border: 1px solid rgba(var(--acento-rgb), 0.35);
+  /* Esquinas de HUD dibujadas con gradientes. */
+  background:
+    linear-gradient(var(--linea-hud) 0 0) top left / 22px 2px,
+    linear-gradient(var(--linea-hud) 0 0) top left / 2px 22px,
+    linear-gradient(var(--linea-hud) 0 0) top right / 22px 2px,
+    linear-gradient(var(--linea-hud) 0 0) top right / 2px 22px,
+    linear-gradient(var(--linea-hud) 0 0) bottom left / 22px 2px,
+    linear-gradient(var(--linea-hud) 0 0) bottom left / 2px 22px,
+    linear-gradient(var(--linea-hud) 0 0) bottom right / 22px 2px,
+    linear-gradient(var(--linea-hud) 0 0) bottom right / 2px 22px,
+    repeating-linear-gradient(transparent 0 3px, rgba(var(--acento-rgb), 0.05) 3px 4px),
+    var(--panel);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat,
+    no-repeat, repeat, no-repeat;
+  box-shadow: 0 0 24px rgba(var(--acento-rgb), 0.18), inset 0 0 30px rgba(var(--acento-rgb), 0.08);
+  color: var(--acento);
+  text-shadow: 0 0 8px rgba(var(--acento-rgb), 0.75), 0 0 26px rgba(var(--acento-rgb), 0.4);
+  font-family: var(--fuente-titulo), sans-serif;
+  font-weight: 700;
   font-size: clamp(3.6rem, 21vw, 6rem);
   line-height: 1;
   display: flex;
   justify-content: center;
+  overflow: hidden;
   user-select: none;
 }
 
 /* Ancho fijo por dígito para que el reloj no tiemble al correr. */
 .digito {
   display: inline-block;
-  width: 0.72em;
+  width: 0.86em;
+  text-align: center;
 }
 
 .coma {
   display: inline-block;
-  width: 0.32em;
-  color: var(--amarillo);
+  width: 0.34em;
+  color: var(--magenta);
+  text-shadow: 0 0 8px rgba(255, 43, 214, 0.8);
 }
 
-.reloj--gano {
-  background: var(--verde);
-  animation: latido 0.6s ease-in-out 3;
+/* Corriendo: el marco late y una línea de escaneo baja despacio. */
+.reloj--corriendo {
+  animation: vivo 1.6s ease-in-out infinite;
 }
 
-.reloj--perdio {
-  animation: temblor 0.35s linear;
+/* La línea es el borde inferior de una capa que se desliza de arriba hacia abajo. */
+.reloj--corriendo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    transparent calc(100% - 2px),
+    rgba(var(--acento-rgb), 0.5) calc(100% - 2px)
+  );
+  animation: escaneo 2.4s linear infinite;
+  pointer-events: none;
 }
+
+/* ---------- Resultado ---------- */
 
 .resultado {
   min-height: 4.2rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 2px;
+  gap: 4px;
+  font-size: 0.98rem;
 }
 
 .resultado p {
@@ -110,261 +208,89 @@ h1 {
 }
 
 .resultado__titulo {
-  font-family: var(--fuente-titulo), serif;
-  font-size: 1.5rem;
-  color: var(--naranja);
+  font-family: var(--fuente-titulo), sans-serif;
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: 0.03em;
+  color: var(--acento);
+  text-shadow: 0 0 10px rgba(var(--acento-rgb), 0.6);
 }
 
-.juego--gano .resultado__titulo {
-  color: var(--verde);
-}
+/* ---------- Botón principal ---------- */
 
 .boton {
+  --boton-rgb: 34, 230, 255;
   width: 100%;
   min-height: 84px;
-  border: none;
-  border-radius: 20px;
-  background: var(--amarillo);
-  color: var(--marron-oscuro);
-  box-shadow: 0 6px 0 #c9a800;
-  font-family: var(--fuente-titulo), serif;
-  font-size: 1.7rem;
-  letter-spacing: 0.03em;
+  border: 2px solid rgb(var(--boton-rgb));
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(var(--boton-rgb), 0.2), rgba(var(--boton-rgb), 0.06));
+  color: var(--texto);
+  box-shadow: 0 0 18px rgba(var(--boton-rgb), 0.35), inset 0 0 18px rgba(var(--boton-rgb), 0.15);
+  text-shadow: 0 0 8px rgba(var(--boton-rgb), 0.7);
+  font-family: var(--fuente-titulo), sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.2rem, 6vw, 1.6rem);
+  letter-spacing: 0.08em;
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
-  transition: transform 0.05s, box-shadow 0.05s, opacity 0.2s;
+  transition: transform 0.05s, box-shadow 0.1s, background 0.1s, opacity 0.2s;
+}
+
+@media (hover: hover) {
+  .boton:hover:not(:disabled) {
+    box-shadow: 0 0 28px rgba(var(--boton-rgb), 0.55), inset 0 0 22px rgba(var(--boton-rgb), 0.25);
+  }
 }
 
 .boton:active:not(:disabled) {
-  transform: translateY(4px);
-  box-shadow: 0 2px 0 #c9a800;
+  transform: scale(0.98);
+  background: rgba(var(--boton-rgb), 0.35);
+  box-shadow: 0 0 36px rgba(var(--boton-rgb), 0.75), inset 0 0 26px rgba(var(--boton-rgb), 0.4);
 }
 
+/* ¡FRENAR!: relleno magenta macizo, bien distinto del contorno cian. */
 .boton--frenar {
-  background: var(--naranja);
-  color: #fff;
-  box-shadow: 0 6px 0 #a83f00;
+  --boton-rgb: 255, 43, 214;
+  background: var(--magenta);
+  color: var(--fondo);
+  text-shadow: none;
+  box-shadow: 0 0 26px rgba(255, 43, 214, 0.65), 0 0 60px rgba(255, 43, 214, 0.25);
 }
 
 .boton--frenar:active:not(:disabled) {
-  box-shadow: 0 2px 0 #a83f00;
+  background: #ff6be3;
 }
 
+/* Pausa tras frenar: rayado, punteado y sin brillo. */
 .boton:disabled {
-  opacity: 0.55;
-  cursor: default;
+  border-style: dashed;
+  border-color: var(--texto-suave);
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(141, 180, 198, 0.12) 0 8px,
+    transparent 8px 16px
+  );
+  color: var(--texto-suave);
+  text-shadow: none;
+  box-shadow: none;
+  cursor: not-allowed;
 }
 
-.boton:focus-visible {
-  outline: 3px solid var(--marron-oscuro);
-  outline-offset: 3px;
+.boton:focus-visible,
+.sonido:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 4px;
 }
 
 .intentos {
   margin: 0;
-  font-size: 0.85rem;
-  opacity: 0.75;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
 }
 
-.lluvia {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.lluvia span {
-  position: absolute;
-  top: -12%;
-  animation: caer linear infinite;
-}
-
-@keyframes caer {
-  to {
-    transform: translateY(125dvh) rotate(360deg);
-  }
-}
-
-@keyframes latido {
-  50% {
-    transform: scale(1.05);
-  }
-}
-
-@keyframes temblor {
-  25% {
-    transform: translateX(-8px);
-  }
-  75% {
-    transform: translateX(8px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lluvia {
-    display: none;
-  }
-  .reloj--gano,
-  .reloj--perdio {
-    animation: none;
-  }
-}
-
-/* ---------- Estados de resultado ---------- */
-
-body {
-  transition: background-color 0.25s;
-}
-
-body:has(.juego--perdio) {
-  background: #c81e1e;
-  color: var(--crema);
-}
-
-body:has(.juego--gano) {
-  background: #ffe873;
-}
-
-/* Perder: sacudón de toda la pantalla, logo caído y reloj en rojo oscuro. */
-.juego--perdio {
-  animation: sacudida 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97);
-}
-
-.juego--perdio h1 {
-  color: var(--crema);
-}
-
-.juego--perdio .logo {
-  animation: caida 0.7s ease-out forwards;
-}
-
-.juego--perdio .reloj {
-  background: #6e0d0d;
-  border-color: var(--crema);
-  box-shadow: 0 6px 0 #400707;
-}
-
-.juego--perdio .resultado__titulo {
-  color: var(--amarillo);
-}
-
-.juego--perdio .boton:focus-visible {
-  outline-color: var(--crema);
-}
-
-/* Ganar: rayos girando de fondo, logo saltando y título latiendo. */
-.juego--gano::before {
-  content: "";
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  width: 250vmax;
-  height: 250vmax;
-  margin: -125vmax 0 0 -125vmax;
-  z-index: -1;
-  background: repeating-conic-gradient(#ffd91a 0deg 12deg, #ffe873 12deg 24deg);
-  animation: girar 24s linear infinite;
-}
-
-.juego--gano .logo {
-  animation: salto 0.9s ease-in-out infinite;
-}
-
-.juego--gano .reloj {
-  box-shadow: 0 6px 0 #1c6b33, 0 0 0 0 rgba(46, 158, 79, 0.7);
-  animation: latido 0.6s ease-in-out 3, halo 1.4s ease-out 1.8s infinite;
-}
-
-.juego--gano .resultado__titulo {
-  animation: aparecer 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both, pulso 1s ease-in-out 0.5s infinite;
-}
-
-.juego--perdio .resultado__titulo {
-  animation: aparecer 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-}
-
-.resultado__titulo + p {
-  animation: subir 0.4s ease-out 0.25s both;
-}
-
-/* Al perder los emojis caen una sola vez. */
-.lluvia--perdio span {
-  animation-iteration-count: 1;
-  animation-fill-mode: forwards;
-}
-
-/* Emoji gigante que estalla en el centro al frenar. */
-.estallido {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  font-size: 9rem;
-  pointer-events: none;
-  animation: estallar 0.9s ease-out forwards;
-}
-
-@keyframes sacudida {
-  10%, 90% { transform: translateX(-3px) rotate(-0.5deg); }
-  20%, 80% { transform: translateX(6px) rotate(0.8deg); }
-  30%, 50%, 70% { transform: translateX(-12px) rotate(-1.2deg); }
-  40%, 60% { transform: translateX(12px) rotate(1.2deg); }
-}
-
-@keyframes caida {
-  40% { transform: rotate(-10deg) translateY(-6px); }
-  100% { transform: rotate(14deg) translateY(4px); filter: grayscale(0.8); }
-}
-
-@keyframes salto {
-  0%, 100% { transform: translateY(0) rotate(-4deg) scale(1); }
-  50% { transform: translateY(-16px) rotate(4deg) scale(1.06); }
-}
-
-@keyframes girar {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes halo {
-  0% { box-shadow: 0 6px 0 #1c6b33, 0 0 0 0 rgba(46, 158, 79, 0.7); }
-  100% { box-shadow: 0 6px 0 #1c6b33, 0 0 0 22px rgba(46, 158, 79, 0); }
-}
-
-@keyframes aparecer {
-  from { transform: scale(0.2); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
-}
-
-@keyframes pulso {
-  50% { transform: scale(1.1) rotate(-2deg); }
-}
-
-@keyframes subir {
-  from { transform: translateY(10px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-
-@keyframes estallar {
-  0% { transform: scale(0.1); opacity: 0; }
-  35% { transform: scale(1.3); opacity: 1; }
-  100% { transform: scale(2.4); opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .juego--perdio,
-  .juego--gano::before,
-  .juego .logo,
-  .juego .reloj,
-  .resultado__titulo,
-  .resultado__titulo + p {
-    animation: none !important;
-  }
-  .estallido {
-    display: none;
-  }
-}
+/* ---------- Botón de sonido ---------- */
 
 .sonido {
   position: absolute;
@@ -373,16 +299,262 @@ body:has(.juego--gano) {
   z-index: 4;
   width: 46px;
   height: 46px;
-  border-radius: 50%;
-  border: 3px solid var(--marron);
-  background: var(--crema);
-  font-size: 1.3rem;
-  line-height: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid rgba(34, 230, 255, 0.55);
+  background: rgba(10, 18, 34, 0.85);
+  color: var(--cian);
+  box-shadow: 0 0 12px rgba(34, 230, 255, 0.25);
   cursor: pointer;
   touch-action: manipulation;
 }
 
-.sonido:focus-visible {
-  outline: 3px solid var(--marron-oscuro);
-  outline-offset: 2px;
+.sonido[aria-pressed="true"] {
+  border-color: rgba(255, 43, 214, 0.6);
+  color: var(--magenta);
+  box-shadow: 0 0 12px rgba(255, 43, 214, 0.25);
+}
+
+/* ---------- Estados de resultado ---------- */
+
+body:has(.juego--gano) {
+  --acento: var(--verde);
+  --acento-rgb: 43, 255, 154;
+}
+
+body:has(.juego--perdio) {
+  --acento: var(--rojo);
+  --acento-rgb: 255, 59, 92;
+}
+
+/* Ganar: reloj en verde latiendo, logo encendido, título brillando. */
+.reloj--gano {
+  animation: latido 0.6s ease-in-out 3, halo 1.4s ease-out 1.8s infinite;
+}
+
+.juego--gano .logo {
+  box-shadow: 0 0 30px rgba(43, 255, 154, 0.7);
+  animation: encender 1.2s ease-in-out infinite alternate;
+}
+
+.juego--gano .marco::before {
+  animation-duration: 2s;
+}
+
+.juego--gano .resultado__titulo {
+  animation: aparecer 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both, brillo 1.2s ease-in-out 0.5s infinite;
+}
+
+/* Perder: falla de señal en pantalla, reloj y logo; el logo queda apagado. */
+.juego--perdio {
+  animation: sacudida 0.45s steps(2, end);
+}
+
+.reloj--perdio {
+  animation: falla 0.6s steps(1, end);
+}
+
+.juego--perdio .logo {
+  filter: grayscale(0.85) brightness(0.6);
+  box-shadow: 0 0 18px rgba(255, 59, 92, 0.35);
+  animation: falla-logo 0.7s steps(1, end);
+}
+
+.juego--perdio .marco::before {
+  animation-play-state: paused;
+  opacity: 0.6;
+}
+
+.juego--perdio .resultado__titulo {
+  animation: falla 0.6s steps(1, end) 0.1s;
+}
+
+.resultado__titulo + p {
+  animation: subir 0.4s ease-out 0.25s both;
+}
+
+/* ---------- Efectos de pantalla completa ---------- */
+
+.efectos {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.destello {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.efectos--gano .destello {
+  background: radial-gradient(circle at 50% 50%, rgba(43, 255, 154, 0.45), rgba(34, 230, 255, 0.12) 60%, transparent);
+  animation: destello 0.8s ease-out;
+}
+
+.efectos--perdio .destello {
+  background: linear-gradient(rgba(255, 59, 92, 0.3), rgba(255, 43, 214, 0.18));
+  animation: parpadeo 0.5s steps(1, end);
+}
+
+/* Onda que se expande desde el centro con la grilla adentro. */
+.onda {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid rgba(var(--acento-rgb), 0.9);
+  background-image:
+    linear-gradient(rgba(var(--acento-rgb), 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--acento-rgb), 0.35) 1px, transparent 1px);
+  background-size: 8% 8%;
+  background-position: center;
+  opacity: 0;
+}
+
+.efectos--gano .onda {
+  animation: onda 1.6s ease-out 3;
+}
+
+.efectos--perdio .onda {
+  animation: onda 0.9s ease-out;
+}
+
+/* Chispas que salen disparadas desde el centro. */
+.chispa {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 16px;
+  margin: -8px 0 0 -1.5px;
+  border-radius: 2px;
+  background: var(--verde);
+  box-shadow: 0 0 8px var(--verde), 0 0 16px rgba(34, 230, 255, 0.6);
+  opacity: 0;
+  animation: chispa 1.8s ease-out infinite;
+}
+
+.chispa:nth-child(even) {
+  background: var(--cian);
+}
+
+/* ---------- Animaciones ---------- */
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes vivo {
+  50% {
+    border-color: rgba(var(--acento-rgb), 0.75);
+    box-shadow: 0 0 34px rgba(var(--acento-rgb), 0.35), inset 0 0 36px rgba(var(--acento-rgb), 0.14);
+  }
+}
+
+@keyframes escaneo {
+  from { transform: translateY(-100%); opacity: 0; }
+  15%, 85% { opacity: 1; }
+  to { transform: translateY(0); opacity: 0; }
+}
+
+@keyframes latido {
+  50% { transform: scale(1.05); }
+}
+
+@keyframes halo {
+  0% { box-shadow: 0 0 24px rgba(43, 255, 154, 0.3), 0 0 0 0 rgba(43, 255, 154, 0.6); }
+  100% { box-shadow: 0 0 24px rgba(43, 255, 154, 0.3), 0 0 0 22px rgba(43, 255, 154, 0); }
+}
+
+@keyframes encender {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.2) saturate(1.2); box-shadow: 0 0 44px rgba(43, 255, 154, 0.9); }
+}
+
+@keyframes brillo {
+  50% { text-shadow: 0 0 6px rgba(43, 255, 154, 0.9), 0 0 26px rgba(43, 255, 154, 0.8); }
+}
+
+@keyframes aparecer {
+  from { transform: scale(0.2); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes subir {
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes sacudida {
+  0% { transform: translateX(-6px) skewX(-2deg); }
+  25% { transform: translateX(7px) skewX(2deg); }
+  50% { transform: translateX(-4px); }
+  75% { transform: translateX(3px) skewX(1deg); }
+  100% { transform: none; }
+}
+
+/* Separación de canales como una señal rota. */
+@keyframes falla {
+  0% { transform: translateX(-4px); text-shadow: -3px 0 var(--magenta), 3px 0 var(--cian); }
+  20% { transform: translateX(5px) skewX(-8deg); text-shadow: 4px 0 var(--magenta), -4px 0 var(--cian); }
+  40% { transform: translateX(-2px); opacity: 0.6; }
+  60% { transform: translateX(3px) skewX(5deg); text-shadow: -2px 0 var(--magenta), 2px 0 var(--cian); opacity: 1; }
+  80% { transform: translateX(-1px); opacity: 0.8; }
+  100% { transform: none; }
+}
+
+@keyframes falla-logo {
+  0% { transform: translateX(-5px); filter: hue-rotate(90deg) saturate(3); }
+  25% { transform: translateX(4px) skewX(6deg); filter: invert(1); }
+  50% { transform: translateX(-2px); filter: hue-rotate(-90deg) brightness(1.4); }
+  75% { transform: translateX(2px); filter: grayscale(0.85) brightness(0.9); }
+  100% { transform: none; }
+}
+
+@keyframes destello {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes parpadeo {
+  0% { opacity: 1; }
+  20% { opacity: 0; }
+  40% { opacity: 0.8; }
+  60% { opacity: 0; }
+  80% { opacity: 0.4; }
+  100% { opacity: 0; }
+}
+
+@keyframes onda {
+  0% { width: 0; height: 0; opacity: 1; }
+  100% { width: 160vmax; height: 160vmax; opacity: 0; }
+}
+
+@keyframes chispa {
+  0% { transform: rotate(var(--angulo)) translateY(0) scaleY(0.4); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: rotate(var(--angulo)) translateY(calc(-1 * var(--distancia))) scaleY(1); opacity: 0; }
+}
+
+/* Sin movimiento: queda el aspecto estático de cada estado, sin destellos ni partículas. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .efectos,
+  .reloj--corriendo::after {
+    display: none;
+  }
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import logo from "../public/logo.jpeg";
 import {
   cargarMusica,
@@ -132,98 +132,118 @@ export default function Juego() {
     estado === "corriendo" ? "¡FRENAR!" : estado === "frenado" ? "JUGAR DE NUEVO" : "EMPEZAR";
 
   return (
-    <main className={`juego ${gano ? "juego--gano" : ""} ${perdio ? "juego--perdio" : ""}`}>
+    <>
       {estado === "frenado" && (
-        <>
-          <div className={`lluvia ${perdio ? "lluvia--perdio" : ""}`} aria-hidden="true">
-            {Array.from({ length: gano ? 36 : 16 }, (_, i) => (
+        <div className={`efectos ${gano ? "efectos--gano" : "efectos--perdio"}`} aria-hidden="true">
+          <span className="destello" />
+          <span className="onda" />
+          {gano &&
+            Array.from({ length: 24 }, (_, i) => (
               <span
                 key={i}
-                style={{
-                  left: `${(i * 37) % 100}%`,
-                  animationDelay: `${(i % 7) * (gano ? 0.35 : 0.12)}s`,
-                  animationDuration: `${2.6 + (i % 5) * 0.5}s`,
-                  fontSize: `${1.6 + (i % 4) * 0.5}rem`,
-                }}
-              >
-                {gano ? ["🌯", "🎉", "🌯", "⭐"][i % 4] : ["😭", "💔", "😵"][i % 3]}
-              </span>
+                className="chispa"
+                style={
+                  {
+                    "--angulo": `${i * 15}deg`,
+                    "--distancia": `${28 + (i % 4) * 7}vmin`,
+                    animationDelay: `${(i % 3) * 0.1}s`,
+                  } as CSSProperties
+                }
+              />
             ))}
-          </div>
-          <div className="estallido" aria-hidden="true">
-            {gano ? "🌯" : "❌"}
-          </div>
-        </>
+        </div>
       )}
 
-      <button
-        type="button"
-        className="sonido"
-        onClick={cambiarSonido}
-        aria-pressed={silencio}
-        aria-label={silencio ? "Activar sonido" : "Silenciar sonido"}
-      >
-        {silencio ? "🔇" : "🔊"}
-      </button>
+      <main className={`juego ${gano ? "juego--gano" : ""} ${perdio ? "juego--perdio" : ""}`}>
+        <button
+          type="button"
+          className="sonido"
+          onClick={cambiarSonido}
+          aria-pressed={silencio}
+          aria-label={silencio ? "Activar sonido" : "Silenciar sonido"}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="22"
+            height="22"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M11 5 6 9H2v6h4l5 4V5z" />
+            {silencio ? (
+              <path d="m23 9-6 6m0-6 6 6" />
+            ) : (
+              <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />
+            )}
+          </svg>
+        </button>
 
-      <Image className="logo" src={logo} alt="Santo Burrito SRL · Campus Alexis 2026" priority />
+        <div className="marco">
+          <Image className="logo" src={logo} alt="Santo Burrito SRL · Campus Alexis 2026" priority />
+        </div>
 
-      <h1>Frená en 15</h1>
-      <p className="consigna">
-        Frená el cronómetro justo en <strong>15,00</strong> segundos y ganate un burrito.
-      </p>
+        <h1>Frená en 15</h1>
+        <p className="consigna">
+          Frená el cronómetro justo en <strong>15,00</strong> segundos y ganate un burrito.
+        </p>
 
-      <div
-        className={`reloj ${gano ? "reloj--gano" : ""} ${perdio ? "reloj--perdio" : ""}`}
-        role="timer"
-        aria-label={`${formatear(cs)} segundos`}
-      >
-        {formatear(cs)
-          .split("")
-          .map((c, i) => (
-            <span key={i} className={c === "," ? "coma" : "digito"} aria-hidden="true">
-              {c}
-            </span>
-          ))}
-      </div>
+        <div
+          className={`reloj ${estado === "corriendo" ? "reloj--corriendo" : ""} ${gano ? "reloj--gano" : ""} ${perdio ? "reloj--perdio" : ""}`}
+          role="timer"
+          aria-label={`${formatear(cs)} segundos`}
+        >
+          {formatear(cs)
+            .split("")
+            .map((c, i) => (
+              <span key={i} className={c === "," ? "coma" : "digito"} aria-hidden="true">
+                {c}
+              </span>
+            ))}
+        </div>
 
-      <div className="resultado" aria-live="polite">
-        {estado === "listo" && <p>Tocá el botón para arrancar.</p>}
-        {estado === "corriendo" && <p>Ojo… ¡frená en 15,00!</p>}
-        {gano && (
-          <>
-            <p className="resultado__titulo">¡Ganaste un burrito! 🌯</p>
-            <p>Mostrá esta pantalla para reclamarlo.</p>
-          </>
-        )}
-        {perdio && (
-          <>
-            <p className="resultado__titulo">¡Casi!</p>
-            <p>
-              {diferencia < 0
-                ? `Te faltaron ${formatear(-diferencia)} segundos.`
-                : `Te pasaste por ${formatear(diferencia)} segundos.`}
-            </p>
-          </>
-        )}
-      </div>
+        <div className="resultado" aria-live="polite">
+          {estado === "listo" && <p>Tocá el botón para arrancar.</p>}
+          {estado === "corriendo" && <p>Ojo… ¡frená en 15,00!</p>}
+          {gano && (
+            <>
+              <p className="resultado__titulo">¡Ganaste un burrito!</p>
+              <p>Mostrá esta pantalla para reclamarlo.</p>
+            </>
+          )}
+          {perdio && (
+            <>
+              <p className="resultado__titulo">¡Casi!</p>
+              <p>
+                {diferencia < 0
+                  ? `Te faltaron ${formatear(-diferencia)} segundos.`
+                  : `Te pasaste por ${formatear(diferencia)} segundos.`}
+              </p>
+            </>
+          )}
+        </div>
 
-      <button
-        type="button"
-        className={`boton ${estado === "corriendo" ? "boton--frenar" : ""}`}
-        // pointerdown y no click: el tiempo se toma al apoyar el dedo, no al soltarlo.
-        onPointerDown={(e) => {
-          e.preventDefault();
-          accion();
-        }}
-        disabled={bloqueado}
-      >
-        {textoBoton}
-      </button>
+        <button
+          type="button"
+          className={`boton ${estado === "corriendo" ? "boton--frenar" : ""}`}
+          // pointerdown y no click: el tiempo se toma al apoyar el dedo, no al soltarlo.
+          onPointerDown={(e) => {
+            e.preventDefault();
+            accion();
+          }}
+          disabled={bloqueado}
+        >
+          {textoBoton}
+        </button>
 
-      <p className="intentos">
-        Intentos: {intentos} · También podés usar la barra espaciadora
-      </p>
-    </main>
+        <p className="intentos">
+          Intentos: {intentos} · También podés usar la barra espaciadora
+        </p>
+      </main>
+    </>
   );
 }

@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Alfa_Slab_One, Nunito } from "next/font/google";
+import { JetBrains_Mono, Orbitron } from "next/font/google";
 import "./globals.css";
 
-const titulo = Alfa_Slab_One({ weight: "400", subsets: ["latin"], variable: "--fuente-titulo" });
-const texto = Nunito({ subsets: ["latin"], variable: "--fuente-texto" });
+const titulo = Orbitron({ weight: ["500", "700", "900"], subsets: ["latin"], variable: "--fuente-titulo" });
+const texto = JetBrains_Mono({ subsets: ["latin"], variable: "--fuente-texto" });
 
 export const metadata: Metadata = {
   title: "Santo Burrito · Frená en 15",
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#7a4f35",
+  themeColor: "#05070d",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
